@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatório Meta Instagram — SHR | Junho 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0a0a0f;
+    color: #e2e8f0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    padding: 32px 40px;
+    border-bottom: 1px solid #1e3a5f;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .header-left h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+  .header-left p {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+  .platform-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+    padding: 8px 18px;
+    border-radius: 50px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  /* ALERT BANNER */
+  .alert-banner {
+    background: linear-gradient(135deg, #1a2a1a, #0d1f0d);
+    border: 1px solid #2d5a2d;
+    border-left: 4px solid #4ade80;
+    margin: 24px 40px;
+    padding: 16px 20px;
+    border-radius: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .alert-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .alert-text strong { color: #4ade80; font-size: 14px; display: block; margin-bottom: 4px; }
+  .alert-text p { color: #94a3b8; font-size: 13px; line-height: 1.5; }
+
+  /* PERIOD TABS */
+  .period-tabs {
+    display: flex;
+    gap: 8px;
+    padding: 0 40px;
+    margin-bottom: 8px;
+  }
+  .tab {
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    background: #1e3a5f;
+    border-color: #3b82f6;
+    color: #60a5fa;
+  }
+  .tab:not(.active) {
+    background: #111827;
+    border-color: #1f2937;
+    color: #6b7280;
+  }
+  .tab:not(.active):hover { border-color: #374151; color: #9ca3af; }
+
+  /* WEEK LABELS */
+  .week-labels {
+    display: flex;
+    gap: 12px;
+    padding: 0 40px;
+    margin-bottom: 24px;
+  }
+  .week-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #6b7280;
+  }
+  .week-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  /* KPI GRID */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 0 40px;
+    margin-bottom: 28px;
+  }
+  .kpi-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 20px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .kpi-card.blue::before   { background: linear-gradient(90deg, #3b82f6, #06b6d4); }
+  .kpi-card.purple::before { background: linear-gradient(90deg, #8b5cf6, #ec4899); }
+  .kpi-card.green::before  { background: linear-gradient(90deg, #10b981, #34d399); }
+  .kpi-card.orange::before { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+  .kpi-card.pink::before   { background: linear-gradient(90deg, #ec4899, #f43f5e); }
+  .kpi-card.teal::before   { background: linear-gradient(90deg, #14b8a6, #06b6d4); }
+
+  .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #6b7280; margin-bottom: 10px; }
+  .kpi-value { font-size: 32px; font-weight: 700; color: #fff; line-height: 1; }
+  .kpi-sub { font-size: 12px; color: #6b7280; margin-top: 4px; }
+  .kpi-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #1f2937;
+  }
+  .kpi-prev { font-size: 12px; color: #6b7280; }
+  .kpi-badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+  .badge-up   { background: #052e16; color: #4ade80; }
+  .badge-down { background: #450a0a; color: #f87171; }
+  .badge-flat { background: #1c1917; color: #a8a29e; }
+
+  /* COMPARATIVO TABLE */
+  .section {
+    padding: 0 40px;
+    margin-bottom: 28px;
+  }
+  .section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #cbd5e1;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #1f2937;
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .compare-table th {
+    background: #0f172a;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #6b7280;
+    font-weight: 500;
+  }
+  .compare-table th:first-child { border-radius: 8px 0 0 0; }
+  .compare-table th:last-child  { border-radius: 0 8px 0 0; }
+  .compare-table td {
+    padding: 13px 16px;
+    border-bottom: 1px solid #1a2332;
+    color: #cbd5e1;
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table tr:hover td { background: #111827; }
+  .compare-table .metric-name { color: #e2e8f0; font-weight: 500; }
+  .compare-table .arrow-up   { color: #4ade80; font-weight: 700; }
+  .compare-table .arrow-down { color: #f87171; font-weight: 700; }
+  .compare-table .arrow-flat { color: #a8a29e; font-weight: 700; }
+
+  /* CHARTS */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 0 40px;
+    margin-bottom: 28px;
+  }
+  .chart-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .chart-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #94a3b8;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chart-wrap { position: relative; height: 200px; }
+
+  /* INSIGHTS & RECS */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 0 40px;
+    margin-bottom: 40px;
+  }
+  .insight-card {
+    background: #111827;
+    border: 1px solid #1f2937;
+    border-radius: 12px;
+    padding: 22px;
+  }
+  .insight-card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    color: #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .insight-item {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    align-items: flex-start;
+  }
+  .insight-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+  .insight-dot.up     { background: #4ade80; }
+  .insight-dot.down   { background: #f87171; }
+  .insight-dot.warn   { background: #facc15; }
+  .insight-dot.info   { background: #60a5fa; }
+  .insight-item p { font-size: 13px; color: #94a3b8; line-height: 1.5; }
+  .insight-item strong { color: #e2e8f0; }
+
+  .rec-item {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    background: #0f172a;
+    border-radius: 8px;
+    border-left: 3px solid #3b82f6;
+    align-items: flex-start;
+  }
+  .rec-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #1e3a5f;
+    color: #60a5fa;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .rec-item p { font-size: 13px; color: #94a3b8; line-height: 1.5; }
+  .rec-item strong { color: #e2e8f0; }
+
+  /* DAY TABLE */
+  .day-table-wrap {
+    padding: 0 40px;
+    margin-bottom: 40px;
+  }
+  .day-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    background: #111827;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #1f2937;
+  }
+  .day-table th {
+    background: #0f172a;
+    padding: 10px 14px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: #6b7280;
+    font-weight: 500;
+    text-align: center;
+  }
+  .day-table th:first-child { text-align: left; }
+  .day-table td {
+    padding: 9px 14px;
+    border-bottom: 1px solid #1a2332;
+    text-align: center;
+    color: #94a3b8;
+  }
+  .day-table td:first-child { text-align: left; color: #e2e8f0; }
+  .day-table tr:last-child td { border-bottom: none; }
+  .day-table tr:hover td { background: #0f172a; }
+  .day-table .week-sep td { background: #1e293b !important; color: #475569; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .peak { color: #fbbf24 !important; font-weight: 700; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 24px 40px;
+    border-top: 1px solid #1f2937;
+    color: #374151;
+    font-size: 12px;
+  }
+
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); padding: 0 20px; }
+    .charts-grid { grid-template-columns: 1fr; padding: 0 20px; }
+    .two-col { grid-template-columns: 1fr; padding: 0 20px; }
+    .section, .day-table-wrap, .period-tabs, .week-labels { padding: 0 20px; }
+    .header { padding: 24px 20px; flex-direction: column; gap: 16px; }
+    .alert-banner { margin: 16px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <h1>📊 Relatório Instagram — SHR</h1>
+    <p>Período: 01/06/2026 a 19/06/2026 &nbsp;·&nbsp; Dados orgânicos (sem impulsionamento)</p>
+  </div>
+  <div class="platform-badge">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+    Instagram Business
+  </div>
+</div>
+
+<!-- ALERT BANNER -->
+<div class="alert-banner">
+  <div class="alert-icon">⚠️</div>
+  <div class="alert-text">
+    <strong>Contexto importante: conta operando 100% orgânica</strong>
+    <p>A conta da SHR não está utilizando anúncios patrocinados no período analisado. Mesmo assim, a equipe mantém publicações diárias. As variações nas métricas de alcance refletem diretamente essa ausência de impulsionamento pago — o que é esperado e tecnicamente justificável. Visualizações e interações orgânicas mostram tendência positiva, o que indica que o conteúdo tem qualidade.</p>
+  </div>
+</div>
+
+<!-- SECTION: KPIs SEMANA ATUAL vs ANTERIOR -->
+<div class="section">
+  <div class="section-title">📌 KPIs — Semana Atual (15–19/jun) vs Semana Anterior (08–14/jun)</div>
+  <p style="font-size:12px;color:#4b5563;margin-bottom:16px;">⚠️ Semana atual parcial (5 dias). Comparação por <strong style="color:#6b7280">média diária</strong> para garantir equidade.</p>
+</div>
+
+<div class="kpi-grid">
+
+  <div class="kpi-card blue">
+    <div class="kpi-label">Alcance (média/dia)</div>
+    <div class="kpi-value">91</div>
+    <div class="kpi-sub">pessoas únicas/dia</div>
+    <div class="kpi-footer">
+      <span class="kpi-prev">Sem. ant.: 102/dia</span>
+      <span class="kpi-badge badge-down">▼ 11,1%</span>
+    </div>
+  </div>
+
+  <div class="kpi-card purple">
+    <div class="kpi-label">Visualizações (média/dia)</div>
+    <div class="kpi-value">762</div>
+    <div class="kpi-sub">impressões/dia</div>
+    <div class="kpi-footer">
+      <span class="kpi-prev">Sem. ant.: 642/dia</span>
+      <span class="kpi-badge badge-up">▲ +18,7%</span>
+    </div>
+  </div>
+
+  <div class="kpi-card green">
+    <div class="kpi-label">Interações (média/dia)</div>
+    <div class="kpi-value">30</div>
+    <div class="kpi-sub">curtidas, comentários, etc.</div>
+    <div class="kpi-footer">
+      <span class="kpi-prev">Sem. ant.: 28/dia</span>
+      <span class="kpi-badge badge-up">▲ +7,9%</span>
+    </div>
+  </div>
+
+  <div class="kpi-card orange">
+    <div class="kpi-label">Cliques no Link (média/dia)</div>
+    <div class="kpi-value">1,0</div>
+    <div class="kpi-sub">cliques no link da bio</div>
+    <div class="kpi-footer">
+      <span class="kpi-prev">Sem. ant.: 0,43/dia</span>
+      <span class="kpi-badge badge-up">▲ +133%</span>
+    </div>
+  </div>
+
+  <div class="kpi-card pink">
+    <div class="kpi-label">Visitas ao Perfil (média/dia)</div>
+    <div class="kpi-value">5,0</div>
+    <div class="kpi-sub">visitas/dia</div>
+    <div class="kpi-footer">
+      <span class="kpi-prev">Sem. ant.: 3,86/dia</span>
+      <span class="kpi-badge badge-up">▲ +29,5%</span>
+    </div>
+  </div>
+
+  <div class="kpi-card teal">
+    <div class="kpi-label">Novos Seguidores</div>
+    <div class="kpi-value">0</div>
+    <div class="kpi-sub">sem. atual (15–19/jun)</div>
+    <div class="kpi-footer">
+      <span class="kpi-prev">Sem. ant.: 4 seguidores</span>
+      <span class="kpi-badge badge-down">▼ 100%</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- COMPARATIVO TABLE -->
+<div class="section">
+  <div class="section-title">📋 Tabela Comparativa Detalhada</div>
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th>Métrica</th>
+        <th>Sem. 1 (01–07/jun)</th>
+        <th>Sem. 2 (08–14/jun)</th>
+        <th>Sem. Atual (15–19/jun)</th>
+        <th>Var. S2 → S3</th>
+        <th>Tendência</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="metric-name">🎯 Alcance Total</td>
+        <td>796</td>
+        <td>716</td>
+        <td>455 <small style="color:#6b7280">(5 dias)</small></td>
+        <td><span class="arrow-down">▼ −10,2%</span> <small style="color:#6b7280">*média/dia</small></td>
+        <td><span class="arrow-down">Queda leve</span></td>
+      </tr>
+      <tr>
+        <td class="metric-name">👁️ Visualizações Total</td>
+        <td>2.520</td>
+        <td>4.492</td>
+        <td>3.809 <small style="color:#6b7280">(5 dias)</small></td>
+        <td><span class="arrow-up">▲ +18,7%</span> <small style="color:#6b7280">*média/dia</small></td>
+        <td><span class="arrow-up">Crescimento</span></td>
+      </tr>
+      <tr>
+        <td class="metric-name">❤️ Interações Total</td>
+        <td>110</td>
+        <td>196</td>
+        <td>151 <small style="color:#6b7280">(5 dias)</small></td>
+        <td><span class="arrow-up">▲ +7,9%</span> <small style="color:#6b7280">*média/dia</small></td>
+        <td><span class="arrow-up">Crescimento</span></td>
+      </tr>
+      <tr>
+        <td class="metric-name">🔗 Cliques no Link Total</td>
+        <td>8</td>
+        <td>3</td>
+        <td>5 <small style="color:#6b7280">(5 dias)</small></td>
+        <td><span class="arrow-up">▲ +133%</span> <small style="color:#6b7280">*média/dia</small></td>
+        <td><span class="arrow-up">Recuperando</span></td>
+      </tr>
+      <tr>
+        <td class="metric-name">👤 Visitas ao Perfil Total</td>
+        <td>29</td>
+        <td>27</td>
+        <td>25 <small style="color:#6b7280">(5 dias)</small></td>
+        <td><span class="arrow-up">▲ +29,5%</span> <small style="color:#6b7280">*média/dia</small></td>
+        <td><span class="arrow-up">Alta</span></td>
+      </tr>
+      <tr>
+        <td class="metric-name">➕ Novos Seguidores</td>
+        <td>5</td>
+        <td>4</td>
+        <td>0 <small style="color:#6b7280">(5 dias)</small></td>
+        <td><span class="arrow-down">▼ −100%</span></td>
+        <td><span class="arrow-down">Queda total</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- CHARTS -->
+<div class="charts-grid">
+
+  <div class="chart-card">
+    <div class="chart-title">📈 Visualizações por dia (01–19/jun)</div>
+    <div class="chart-wrap">
+      <canvas id="viewsChart"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">🎯 Alcance por dia (01–19/jun)</div>
+    <div class="chart-wrap">
+      <canvas id="reachChart"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">❤️ Interações por dia</div>
+    <div class="chart-wrap">
+      <canvas id="interactChart"></canvas>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">📊 Comparativo por semana (totais)</div>
+    <div class="chart-wrap">
+      <canvas id="weeklyBar"></canvas>
+    </div>
+  </div>
+
+</div>
+
+<!-- INSIGHTS E RECOMENDAÇÕES -->
+<div class="two-col">
+  <div class="insight-card">
+    <h3>💡 Destaques & Insights</h3>
+
+    <div class="insight-item">
+      <div class="insight-dot up"></div>
+      <p><strong>Visualizações crescendo +18,7% (média/dia)</strong> — o conteúdo orgânico está ganhando tração. Os picos de 08/jun (1.370) e 16/jun (1.348) indicam que publicações específicas tiveram ótimo desempenho no feed e Reels.</p>
+    </div>
+
+    <div class="insight-item">
+      <div class="insight-dot up"></div>
+      <p><strong>Cliques no link saltaram +133% (média/dia)</strong> — sinal positivo de intenção de compra. Apesar dos números absolutos baixos, a tendência é de recuperação vs. semana anterior.</p>
+    </div>
+
+    <div class="insight-item">
+      <div class="insight-dot down"></div>
+      <p><strong>Alcance em leve queda (−11,1%)</strong> — esperado sem investimento pago. O algoritmo do Instagram limita naturalmente a distribuição orgânica; sem patrocínio, o alcance é restrito principalmente a seguidores e pequenas ampliações via engajamento.</p>
+    </div>
+
+    <div class="insight-item">
+      <div class="insight-dot warn"></div>
+      <p><strong>Zero novos seguidores nesta semana</strong> — sem tráfego pago, a captação de novos seguidores desacelera drasticamente. Os 9 novos seguidores no período inteiro (01–13/jun) estavam concentrados nos primeiros dias.</p>
+    </div>
+
+    <div class="insight-item">
+      <div class="insight-dot info"></div>
+      <p><strong>Dia 16/jun foi o melhor dia</strong> — 1.348 visualizações, 72 interações e 15 visitas ao perfil no mesmo dia. Analisar qual conteúdo foi publicado nesse dia pode revelar o formato mais eficaz da conta.</p>
+    </div>
+
+    <div class="insight-item">
+      <div class="insight-dot info"></div>
+      <p><strong>Taxa de engajamento orgânica saudável</strong> — com ~91 pessoas alcançadas/dia e ~30 interações/dia, a taxa de engajamento sobre alcance é ≈33%, bem acima da média do mercado (1–5% para contas orgânicas).</p>
+    </div>
+  </div>
+
+  <div class="insight-card">
+    <h3>🚀 Recomendações de Ação</h3>
+
+    <div class="rec-item">
+      <div class="rec-num">1</div>
+      <p><strong>Reativar impulsionamento mesmo que pontual.</strong> Com apenas R$ 10–20/dia em um bom criativo já é possível multiplicar o alcance 5–10x. A queda de alcance é diretamente consequência da ausência de patrocínio.</p>
+    </div>
+
+    <div class="rec-item">
+      <div class="rec-num">2</div>
+      <p><strong>Identificar e replicar o conteúdo do dia 16/jun.</strong> Esse post teve 1.348 visualizações e 72 interações — o maior pico do período. Entender o formato (Reel, carrossel, estático) e o tema é essencial para repetir o sucesso.</p>
+    </div>
+
+    <div class="rec-item">
+      <div class="rec-num">3</div>
+      <p><strong>Explorar Reels com mais frequência.</strong> Reels têm maior distribuição orgânica no algoritmo do Instagram. Se o pico de 16/jun foi um Reel, isso confirma a prioridade desse formato.</p>
+    </div>
+
+    <div class="rec-item">
+      <div class="rec-num">4</div>
+      <p><strong>Incluir chamada para ação clara nos posts.</strong> Os cliques no link estão melhorando, mas ainda são baixos. CTAs diretos ("link na bio", "acesse agora") aumentam essa conversão organicamente.</p>
+    </div>
+
+    <div class="rec-item">
+      <div class="rec-num">5</div>
+      <p><strong>Publicar nos horários de pico da audiência.</strong> Verificar no Meta Business Suite os horários em que os seguidores estão mais ativos pode aumentar o alcance inicial do post e, consequentemente, a distribuição pelo algoritmo.</p>
+    </div>
+
+    <div class="rec-item">
+      <div class="rec-num">6</div>
+      <p><strong>Estratégia de engajamento nos comentários.</strong> Responder comentários nas primeiras horas após a publicação sinaliza ao algoritmo que o conteúdo é relevante, aumentando o alcance orgânico.</p>
+    </div>
+  </div>
+</div>
+
+<!-- TABELA DIA A DIA -->
+<div class="day-table-wrap">
+  <div class="section-title" style="padding:0;margin-bottom:14px;">📅 Detalhamento Dia a Dia</div>
+  <table class="day-table">
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Alcance</th>
+        <th>Visualizações</th>
+        <th>Interações</th>
+        <th>Cliques Link</th>
+        <th>Visitas Perfil</th>
+        <th>Seguidores+</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="week-sep"><td colspan="7">— Semana 1 (01/06 – 07/06) —</td></tr>
+      <tr><td>Dom, 01/jun</td><td>87</td><td>301</td><td>6</td><td>0</td><td>4</td><td>+1</td></tr>
+      <tr><td>Seg, 02/jun</td><td>127</td><td class="peak">541</td><td>16</td><td>1</td><td>1</td><td>+1</td></tr>
+      <tr><td>Ter, 03/jun</td><td class="peak">159</td><td>492</td><td>23</td><td>0</td><td>4</td><td>+1</td></tr>
+      <tr><td>Qua, 04/jun</td><td>123</td><td>335</td><td>13</td><td>1</td><td>6</td><td>+1</td></tr>
+      <tr><td>Qui, 05/jun</td><td>115</td><td>402</td><td>7</td><td>1</td><td>5</td><td>+1</td></tr>
+      <tr><td>Sex, 06/jun</td><td>58</td><td>162</td><td class="peak">36</td><td>0</td><td>4</td><td>—</td></tr>
+      <tr><td>Sáb, 07/jun</td><td>127</td><td>287</td><td>9</td><td class="peak">5</td><td>5</td><td>—</td></tr>
+      <tr class="week-sep"><td colspan="7">— Semana 2 (08/06 – 14/06) —</td></tr>
+      <tr><td>Dom, 08/jun</td><td>148</td><td class="peak">1.370</td><td class="peak">36</td><td>1</td><td>7</td><td>—</td></tr>
+      <tr><td>Seg, 09/jun</td><td class="peak">202</td><td>765</td><td>23</td><td>1</td><td>4</td><td>+2</td></tr>
+      <tr><td>Ter, 10/jun</td><td>96</td><td>592</td><td class="peak">71</td><td>0</td><td>4</td><td>—</td></tr>
+      <tr><td>Qua, 11/jun</td><td>46</td><td>310</td><td>13</td><td>0</td><td>1</td><td>+1</td></tr>
+      <tr><td>Qui, 12/jun</td><td>48</td><td class="peak">818</td><td class="peak">43</td><td>0</td><td>8</td><td>—</td></tr>
+      <tr><td>Sex, 13/jun</td><td>92</td><td>336</td><td>6</td><td>1</td><td>2</td><td>+1</td></tr>
+      <tr><td>Sáb, 14/jun</td><td>84</td><td>301</td><td>4</td><td>0</td><td>1</td><td>—</td></tr>
+      <tr class="week-sep"><td colspan="7">— Semana Atual (15/06 – 19/06) — parcial —</td></tr>
+      <tr><td>Dom, 15/jun</td><td>128</td><td>660</td><td>24</td><td>2</td><td>5</td><td>—</td></tr>
+      <tr><td>Seg, 16/jun</td><td>85</td><td class="peak">1.348</td><td class="peak">72</td><td>1</td><td class="peak">15</td><td>—</td></tr>
+      <tr><td>Ter, 17/jun</td><td>58</td><td>943</td><td>25</td><td>1</td><td>2</td><td>—</td></tr>
+      <tr><td>Qua, 18/jun</td><td class="peak">149</td><td>788</td><td>25</td><td>1</td><td>2</td><td>—</td></tr>
+      <tr><td>Qui, 19/jun</td><td>35</td><td>70</td><td>5</td><td>0</td><td>1</td><td>—</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:11px;color:#374151;margin-top:8px;">⚡ Valores em destaque = maior número da métrica no período. Dia 19/jun ainda em andamento.</p>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  Relatório gerado em 19/06/2026 &nbsp;·&nbsp; SHR Instagram Analytics &nbsp;·&nbsp; Período: 01/06 – 19/06/2026 &nbsp;·&nbsp; Modalidade: 100% orgânico
+</div>
+
+<script>
+const labels = ['01/jun','02/jun','03/jun','04/jun','05/jun','06/jun','07/jun','08/jun','09/jun','10/jun','11/jun','12/jun','13/jun','14/jun','15/jun','16/jun','17/jun','18/jun','19/jun'];
+const colorSem1   = 'rgba(59,130,246,0.7)';
+const colorSem2   = 'rgba(139,92,246,0.7)';
+const colorSem3   = 'rgba(16,185,129,0.7)';
+const borderSem1  = '#3b82f6';
+const borderSem2  = '#8b5cf6';
+const borderSem3  = '#10b981';
+
+function weekColor(i) {
+  if (i < 7)  return colorSem1;
+  if (i < 14) return colorSem2;
+  return colorSem3;
+}
+function weekBorder(i) {
+  if (i < 7)  return borderSem1;
+  if (i < 14) return borderSem2;
+  return borderSem3;
+}
+
+const views   = [301,541,492,335,402,162,287,1370,765,592,310,818,336,301,660,1348,943,788,70];
+const reach   = [87,127,159,123,115,58,127,148,202,96,46,48,92,84,128,85,58,149,35];
+const interact= [6,16,23,13,7,36,9,36,23,71,13,43,6,4,24,72,25,25,5];
+
+const chartDefaults = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: { display: false },
+    tooltip: {
+      backgroundColor: '#0f172a',
+      borderColor: '#1e293b',
+      borderWidth: 1,
+      titleColor: '#94a3b8',
+      bodyColor: '#e2e8f0',
+    }
+  },
+  scales: {
+    x: {
+      ticks: { color: '#4b5563', font: { size: 10 }, maxRotation: 45 },
+      grid: { color: '#111827' }
+    },
+    y: {
+      ticks: { color: '#4b5563', font: { size: 10 } },
+      grid: { color: '#1f2937' }
+    }
+  }
+};
+
+// Views chart
+new Chart(document.getElementById('viewsChart'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [{
+      data: views,
+      backgroundColor: labels.map((_,i) => weekColor(i)),
+      borderColor: labels.map((_,i) => weekBorder(i)),
+      borderWidth: 1,
+      borderRadius: 4,
+    }]
+  },
+  options: { ...chartDefaults }
+});
+
+// Reach chart
+new Chart(document.getElementById('reachChart'), {
+  type: 'line',
+  data: {
+    labels,
+    datasets: [{
+      data: reach,
+      borderColor: '#60a5fa',
+      backgroundColor: 'rgba(96,165,250,0.1)',
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: '#3b82f6',
+      pointRadius: 4,
+    }]
+  },
+  options: { ...chartDefaults }
+});
+
+// Interact chart
+new Chart(document.getElementById('interactChart'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [{
+      data: interact,
+      backgroundColor: labels.map((_,i) => weekColor(i)),
+      borderColor: labels.map((_,i) => weekBorder(i)),
+      borderWidth: 1,
+      borderRadius: 4,
+    }]
+  },
+  options: { ...chartDefaults }
+});
+
+// Weekly bar comparison
+new Chart(document.getElementById('weeklyBar'), {
+  type: 'bar',
+  data: {
+    labels: ['Alcance', 'Visualizações', 'Interações', 'Cliques Link', 'Visitas Perfil'],
+    datasets: [
+      {
+        label: 'Sem. 1 (01–07/jun)',
+        data: [796/7, 2520/7, 110/7, 8/7, 29/7],
+        backgroundColor: 'rgba(59,130,246,0.7)',
+        borderColor: '#3b82f6',
+        borderWidth: 1,
+        borderRadius: 4,
+      },
+      {
+        label: 'Sem. 2 (08–14/jun)',
+        data: [716/7, 4492/7, 196/7, 3/7, 27/7],
+        backgroundColor: 'rgba(139,92,246,0.7)',
+        borderColor: '#8b5cf6',
+        borderWidth: 1,
+        borderRadius: 4,
+      },
+      {
+        label: 'Sem. Atual (15–19/jun)',
+        data: [455/5, 3809/5, 151/5, 5/5, 25/5],
+        backgroundColor: 'rgba(16,185,129,0.7)',
+        borderColor: '#10b981',
+        borderWidth: 1,
+        borderRadius: 4,
+      }
+    ]
+  },
+  options: {
+    ...chartDefaults,
+    plugins: {
+      ...chartDefaults.plugins,
+      legend: {
+        display: true,
+        labels: { color: '#94a3b8', font: { size: 10 }, boxWidth: 12 }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
